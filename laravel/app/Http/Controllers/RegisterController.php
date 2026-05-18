@@ -20,7 +20,7 @@ class RegisterController extends Controller
             "password" => "required|string|min:8|confirmed"   
         ]);
         
-        $user = User::creste([
+        $user = User::create([
             ...$data, 
             'rassword' => bcrypt($data['password'])
         ]);
