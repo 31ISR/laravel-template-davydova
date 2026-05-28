@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Task;
 use App\Models\User;
 use Database\Seeders\TaskSeeder;
+use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -24,45 +26,79 @@ class TaskController extends Controller
         
     }
 
-    public function store()
+    public function store(Request $request)
+
     {
-        $validated= $request->validate([
+        $data = $request -> validate([
             'title' => "required|string|max:255",
-            'desripption' => 
-            'status' => "required|
-            'priority' =>"required|
-            'due_data' =>
-            'category_id' =>
-        ])
+            'desription' => "nullable|strind",
+            'status' => "required|in:pending,in_progress,done",
+            'priority' =>"required|in:low,medium,high",
+            'due_data' => "nullable|date|after_or_equal:now",
+            'category_id' => "nullable|exists:categore,id"
+        ]);
+
+        /**@var User $user*/
+        $user = Auth::user();
+        $user ->tasks()->create($data);
+
+        return redirect()->route('tasks.index')->with('success', 'Задача создана');
 
     }
+    
      
     public function create()
     {
+        /**@var User $user*/
         $user = Auth::user();
         $categories = $user->categories()->get();
         return view('tasks.create', compact('categories'));
         
     }
 
-    public function edit()
+    public function edit(Request $request, Task $task)
     {
+        /**@var User $user*/
+        $user = Auth::user();
+        $this->authorize('update', $task);
 
+        
+        $categories =$user->categories()->get();
+        return view('tasks.edit', compact('task', 'categories'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update()
+    public function update(Request $request, Task $task)
+    
     {
-        //
+        $this->authorize('update', $task);
+        $data = $request -> validate([
+            'title' => "required|string|max:255",
+            'desription' => "nullable|strind",
+            'status' => "required|in:pending,in_progress,done",
+            'priority' =>"required|in:low,medium,high",
+            'due_data' => "nullable|date|after_or_equal:now",
+            'category_id' => "nullable|exists:categore,id"
+        ]);
+
+        $task->update($data);
+
+        return redirect()->route('tasks.index')->with('success', 'Задача обновлена');
+
     }
+    
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Task $task)
     {
-        //
+
+        $this->authorize('delete', $task);
+        $task->delete();
+
+        return redirect()->route('tasks.index')->with('success', 'Задача удалена');
     }
 }
