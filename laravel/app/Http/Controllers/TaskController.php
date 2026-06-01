@@ -35,7 +35,7 @@ class TaskController extends Controller
             'status' => "required|in:pending,in_progress,done",
             'priority' =>"required|in:low,medium,high",
             'due_data' => "nullable|date|after_or_equal:now",
-            'category_id' => "nullable|exists:categore,id"
+            'category_id' => "nullable|exists:categories,id"
         ]);
 
         /**@var User $user*/
